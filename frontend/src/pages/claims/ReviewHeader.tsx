@@ -78,6 +78,16 @@ export default function ReviewHeader({ review, onChanged }: { review: ReviewSumm
             </table>
           </details>
         )}
+        {review.band && (
+          <div className="export-links">
+            <a className="button button-quiet" href={`/api/claims/${review.claim_id}/export/report.pdf`} download>
+              Download PDF report
+            </a>
+            <a className="button button-quiet" href={`/api/claims/${review.claim_id}/export/findings.csv`} download>
+              Findings CSV
+            </a>
+          </div>
+        )}
       </div>
 
       <dl className="facts review-facts">

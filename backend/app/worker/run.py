@@ -26,6 +26,11 @@ def _recover() -> None:
                                                 ", ".join(recovered))
     except Exception:     # a database problem must not stop the worker from starting; health shows it
         logging.getLogger(__name__).exception("Could not check for abandoned claims")
+    finally:
+        # Drop this process's pooled connections before RQ forks job processes; a forked child that reuses
+        # the parent's connection clashes with it (psycopg DuplicatePreparedStatement).
+        from app.db.session import engine
+        engine.dispose()
 
 
 def main() -> None:

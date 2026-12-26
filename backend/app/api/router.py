@@ -4,6 +4,7 @@ from app.api.routes import (
     audit,
     auth,
     claims,
+    export,
     findings,
     health,
     record,
@@ -25,4 +26,5 @@ api_router.include_router(claims.router)
 api_router.include_router(record.router)
 api_router.include_router(findings.router)
 api_router.include_router(review.router)
+api_router.include_router(export.router)
 api_router.include_router(rules.router)

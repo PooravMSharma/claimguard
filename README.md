@@ -35,18 +35,38 @@ Built for insurers and TPAs reviewing final cashless and reimbursement claims.
 7. **Rule library.** Admins tune each check's weight, severity and thresholds. Every change needs a reason, is
    versioned and audit-logged, and the library shows how often reviewers dismiss each rule.
 
-## Results (measured on synthetic claims)
+## Results: synthetic claims only, not yet tested on real claims
 
-Tested on a fresh batch of 300 synthetic claims that was not used during development. Each claim has known,
-planted issues, so every check can be scored.
+**No real claim file has been through ClaimGuard yet.** All numbers below come from synthetic claims made by this
+repo's own generator, which prints the same labels the extractor looks for and plants each issue on purpose. They
+show that the checks work as designed, not how accurate ClaimGuard is on real hospital files.
 
-| | Issues found | Findings correct | Genuine claims marked red |
+| Synthetic test set | Planted issues found (synthetic) | Findings correct (synthetic) | Genuine claims marked red (synthetic) |
 |---|---|---|---|
 | Clean digital claims (300) | 100% | 100% | 0 of 120 |
-| Scanned claims, rules only (81) | 31% | 100% | 0 of 29 |
+| Scanned claims, rules only (81) | **31%** | 100% | 0 of 29 |
+
+On scanned claims, OCR rules alone find only 31% of planted issues. With the local AI reader, 87% of key fields
+were read correctly. The next step is a pilot on 20-50 real anonymised claim files, with the results published here
+whatever they are.
 
 With the local AI reader, scanned claims reached 87% of key fields read correctly. **These are synthetic-data
 numbers; accuracy on real claims still has to be measured in a pilot.**
+
+## Known limitations
+
+- **Not validated on real claims.** See Results above.
+- **English labels.** Rule-based extraction looks for a fixed set of English labels. Anything it can't match goes to
+  the AI reader.
+- **Hindi is OCR only.** Tesseract reads Hindi text, but labels, headings and amounts are matched in English, so
+  fields on a Hindi-only bill come out empty.
+- **AI reader limit.** The AI reader handles at most 25 pages or documents per claim (`AI_MAX_CALLS_PER_CLAIM`).
+- **Checks without client data.** Policy, registry and tariff checks need the client's policy master, doctor and
+  hospital registries and tariffs. Without them those checks return "not evaluable".
+- **Red band is score-based.** Several amber and info findings can add up to red (score 70 or more).
+- **No export yet.** No CSV or PDF of findings, print view, API or webhook into a claims system.
+- **No retention or deletion.** No automatic purge of claim files, and files are not encrypted at rest. Both are
+  needed for DPDP before real data is used.
 
 ## Challenges solved
 
@@ -72,7 +92,7 @@ numbers; accuracy on real claims still has to be measured in a pilot.**
   Claude optional and blocked unless explicitly allowed. Every AI call is logged with time and cost.
 - **Frontend:** React 18, TypeScript, Vite
 - **Runs on:** Docker Compose; nginx in production
-- **Quality:** 311 automated tests (pytest), ruff, pyright, GitHub Actions CI
+- **Quality:** 211 pytest test functions (some parametrized), ruff, pyright, GitHub Actions CI
 
 ## Security and privacy
 
@@ -130,7 +150,7 @@ and restart with `docker compose restart backend worker`.
 | frontend | 5174 | React dashboard (Vite dev server) |
 | backend | 8001 | FastAPI API |
 | worker | - | Claim processing: reading, extraction, checks |
-| postgres | 5433 | Database |
+| postgres | 5434 | Database |
 | redis | 6379 | Job queue |
 
 ## Tests

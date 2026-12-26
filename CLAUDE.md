@@ -23,7 +23,7 @@ published guidelines and are capped at **amber** until a clinician has reviewed 
 | frontend | 5174 | Vite dev server (container 5173) |
 | backend  | 8001 | FastAPI, API docs at `/docs`; runs `alembic upgrade head` on start |
 | worker   | -    | RQ worker: claim processing pipeline |
-| postgres | 5433 | |
+| postgres | 5434 | |
 | redis    | 6379 | |
 | Ollama   | 11434 on the host Mac | reached from containers at `http://host.docker.internal:11434` |
 
@@ -221,7 +221,7 @@ Build plan: 14 steps.
 - **Secrets:**
   - Never put API keys or passwords in code, chat or commits.
   - The user sets them in `.env` themselves.
-  - The GitHub repo is private.
+  - The GitHub repo is **public**: never commit secrets, `.env`, real claims or any patient data.
 - **Severity cap:** medical-necessity checks stay **amber**, never red, until clinician review.
 - **The system recommends; an adjudicator decides.** No auto-rejection.
 
